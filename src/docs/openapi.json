@@ -1,0 +1,185 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Helpdesk API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/categories": {
+      "get": {
+        "summary": "Get all categories",
+        "responses": {
+          "200": { "description": "Categories retrieved" }
+        }
+      },
+      "post": {
+        "summary": "Create a category",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateCategory" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Category created" },
+          "400": { "description": "Invalid category data" }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "get": {
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "Category retrieved" },
+          "404": { "description": "Category not found" }
+        }
+      },
+      "put": {
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateCategory" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Category updated" },
+          "400": { "description": "Invalid category data" },
+          "404": { "description": "Category not found" }
+        }
+      },
+      "delete": {
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "Category deleted" },
+          "404": { "description": "Category not found" },
+          "409": { "description": "Category is assigned to tickets" }
+        }
+      }
+    },
+    "/tickets": {
+      "get": {
+        "responses": {
+          "200": { "description": "Tickets retrieved" }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateTicket" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Ticket created" },
+          "400": { "description": "Invalid ticket data" },
+          "404": { "description": "Category not found" }
+        }
+      }
+    },
+    "/tickets/{id}": {
+      "get": {
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "Ticket retrieved" },
+          "404": { "description": "Ticket not found" }
+        }
+      },
+      "put": {
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateTicket" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Ticket updated" },
+          "400": { "description": "Invalid ticket data" },
+          "404": { "description": "Ticket or category not found" }
+        }
+      },
+      "delete": {
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "Ticket deleted" },
+          "404": { "description": "Ticket not found" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" }
+      }
+    },
+    "schemas": {
+      "CreateCategory": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "UpdateCategory": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "CreateTicket": {
+        "type": "object",
+        "required": ["title", "description", "categoryId"],
+        "properties": {
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high"],
+            "default": "medium"
+          },
+          "reporterEmail": { "type": "string", "format": "email" }
+        }
+      },
+      "UpdateTicket": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "resolved"]
+          },
+          "reporterEmail": { "type": "string", "format": "email" }
+        }
+      }
+    }
+  }
+}
